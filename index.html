@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulsCode Compiler</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <canvas id="fireCanvas"></canvas>
+    <div class="particles" id="particles"></div>
+
+    <header>
+        <div class="flame-left" id="flameL"></div>
+        <div class="flame-right" id="flameR"></div>
+        <div class="header-inner">
+            <div class="header-rune">☩</div>
+            <div>
+                <h1>SoulsCode</h1>
+                <p class="subtitle">Mini-Compilador · Temática SoulsLike · Campus Jutiapa 2026</p>
+            </div>
+            <div class="header-rune">☩</div>
+        </div>
+        <div class="header-line">
+            <span class="line-seg"></span>
+            <span class="line-icon">⚔</span>
+            <span class="line-seg"></span>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">⚔ SoulsCode</div>
+                <p class="sidebar-desc">Lenguaje de programación con temática SoulsLike. Basado en Dark Souls, Elden
+                    Ring y Bloodborne.</p>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">📜 Palabras Reservadas</div>
+                <ul class="keyword-list">
+                    <li><span class="kw">lordran</span><span class="kw-desc">inicio</span></li>
+                    <li><span class="kw">ashen</span><span class="kw-desc">fin</span></li>
+                    <li><span class="kw">elden</span><span class="kw-desc">if</span></li>
+                    <li><span class="kw">forsaken</span><span class="kw-desc">else</span></li>
+                    <li><span class="kw">malenia</span><span class="kw-desc">while</span></li>
+                    <li><span class="kw">miquella</span><span class="kw-desc">for</span></li>
+                    <li><span class="kw">remembrance</span><span class="kw-desc">function</span></li>
+                    <li><span class="kw">rebirth</span><span class="kw-desc">return</span></li>
+                    <li><span class="kw">rune</span><span class="kw-desc">int</span></li>
+                    <li><span class="kw">inscription</span><span class="kw-desc">string</span></li>
+                    <li><span class="kw">patches</span><span class="kw-desc">bool</span></li>
+                    <li><span class="kw">lit</span><span class="kw-desc">true</span></li>
+                    <li><span class="kw">hollow</span><span class="kw-desc">false</span></li>
+                    <li><span class="kw">sif</span><span class="kw-desc">print</span></li>
+                    <li><span class="kw">estus</span><span class="kw-desc">var</span></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">⚙ Operadores</div>
+                <div class="ops-grid">
+                    <span class="op">+</span><span class="op">-</span>
+                    <span class="op">*</span><span class="op">/</span>
+                    <span class="op">==</span><span class="op">!=</span>
+                    <span class="op">&lt;</span><span class="op">&gt;</span>
+                    <span class="op">&lt;=</span><span class="op">&gt;=</span>
+                    <span class="op">=</span><span class="op">;</span>
+                    <span class="op">()</span><span class="op">{}</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">💀 Estado</div>
+                <div id="statusBox" class="status-idle">
+                    <span class="status-dot"></span>
+                    <span id="statusText">En espera...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <!-- EDITOR -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">📜 Editor de Código</div>
+                    <div class="buttons">
+                        <button id="btnCompile" onclick="compile()">⚔ Compilar</button>
+                        <button id="btnClear" onclick="clearAll()">✦ Limpiar</button>
+                        <button id="btnExample" onclick="loadExample()">☩ Ejemplo</button>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <textarea id="codeEditor" spellcheck="false"
+                        placeholder="lordran {&#10;    estus rune vida = 100;&#10;    sif(vida);&#10;}&#10;ashen"></textarea>
+                </div>
+            </section>
+
+            <!-- RESULT -->
+            <div id="resultBox" class="result-box hidden">
+                <span id="resultIcon"></span>
+                <span id="resultText"></span>
+            </div>
+
+            <!-- TABS -->
+            <section class="panel">
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('tokens', event)">🔍 Tokens</button>
+                    <button class="tab" onclick="showTab('symbols', event)">📋 Símbolos</button>
+                    <button class="tab" onclick="showTab('errors', event)">💀 Errores</button>
+                    <button class="tab" onclick="showTab('tree', event)">🌳 Árbol</button>
+                </div>
+
+                <div id="tab-tokens" class="tab-content active">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Token</th>
+                                <th>Tipo</th>
+                                <th>Línea</th>
+                                <th>Columna</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tokensBody">
+                            <tr>
+                                <td colspan="5" class="empty">Compila tu código para ver los tokens</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tab-symbols" class="tab-content">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Línea</th>
+                                <th>Columna</th>
+                            </tr>
+                        </thead>
+                        <tbody id="symbolsBody">
+                            <tr>
+                                <td colspan="5" class="empty">Compila tu código para ver los símbolos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tab-errors" class="tab-content">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>Línea</th>
+                                <th>Columna</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="errorsBody">
+                            <tr>
+                                <td colspan="6" class="empty">No hay errores detectados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tab-tree" class="tab-content">
+                    <div id="treeContainer">
+                        <p class="empty">Compila tu código para ver el árbol</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // Partículas
+        const pc = document.getElementById('particles');
+        for (let i = 0; i < 35; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const isBlood = Math.random() > 0.55;
+            const size = Math.random() * 2.5 + 0.5;
+            p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;background:${isBlood ? '#8b0000' : '#c9a84c'};animation-duration:${Math.random() * 20 + 10}s;animation-delay:${Math.random() * 15}s;box-shadow:0 0 ${size * 3}px ${isBlood ? '#8b0000' : '#c9a84c'};`;
+            pc.appendChild(p);
+        }
+
+        // Llamas canvas
+        const canvas = document.getElementById('fireCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = 120;
+        canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:120px;pointer-events:none;z-index:0;opacity:0.15;';
+
+        const flames = [];
+        for (let i = 0; i < 80; i++) {
+            flames.push({
+                x: Math.random() * canvas.width,
+                y: 100 + Math.random() * 20,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -(Math.random() * 2 + 1),
+                life: Math.random(),
+                maxLife: Math.random() * 0.8 + 0.4,
+                size: Math.random() * 8 + 3
+            });
+        }
+
+        function drawFlames() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            flames.forEach(f => {
+                f.life += 0.015;
+                if (f.life >= f.maxLife) {
+                    f.x = Math.random() * canvas.width;
+                    f.y = 110;
+                    f.life = 0;
+                    f.vy = -(Math.random() * 2 + 1);
+                }
+                f.x += f.vx;
+                f.y += f.vy;
+                const alpha = (1 - f.life / f.maxLife);
+                const r = Math.floor(255);
+                const g = Math.floor(alpha * 80);
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.size * alpha, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${r},${g},0,${alpha * 0.6})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawFlames);
+        }
+        drawFlames();
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="src/tokens.js"></script>
+    <script src="src/lexer.js"></script>
+    <script src="src/parser.js"></script>
+    <script src="src/error.js"></script>
+    <script src="src/main.js"></script>
+
+</body>
+
+</html>
