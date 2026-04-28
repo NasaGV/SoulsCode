@@ -1,0 +1,17 @@
+//Programas validos
+
+lordran {
+    estus rune vida = 100;
+    estus rune mana = 50;
+    estus inscription nombre = "Artorias";
+    sif(nombre);
+}
+ashen
+
+//programas invalidos
+
+lordran {
+    estus rune vida = 100@;
+    sif(vida);
+}
+ashen
