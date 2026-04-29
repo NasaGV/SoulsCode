@@ -528,11 +528,12 @@ tr:hover td {
     border: 1px solid #6a2800;
 }
 
-#treeContainer {
-    overflow: auto;
-    max-height: 460px;
+#treeContainer
+{   
+    overflow:hidden;
+    height:420px;
+    position:relative;
 }
-
 ::-webkit-scrollbar {
     width: 3px;
     height: 3px;
