@@ -1,5 +1,10 @@
-//Programas validos
 
+SOULSCODE - PRUEBAS DEL LENGUAJE
+
+
+PROGRAMAS VÁLIDOS
+
+--- PRUEBA VÁLIDA 1: Declaraciones básicas ---
 lordran {
     estus rune vida = 100;
     estus rune mana = 50;
@@ -8,10 +13,84 @@ lordran {
 }
 ashen
 
-//programas invalidos
+--- PRUEBA VÁLIDA 2: Condicional elden/forsaken ---
+lordran {
+    estus rune almas = 500;
+    elden (almas > 100) {
+        sif(almas);
+    } forsaken {
+        estus rune bonus = 10;
+        sif(bonus);
+    }
+}
+ashen
 
+--- PRUEBA VÁLIDA 3: Ciclo malenia (while) ---
+lordran {
+    estus rune contador = 5;
+    malenia (contador > 0) {
+        contador = contador - 1;
+        sif(contador);
+    }
+}
+ashen
+
+--- PRUEBA VÁLIDA 4: Operaciones aritméticas ---
+lordran {
+    estus rune ataque = 20;
+    estus rune defensa = 8;
+    estus rune dano = ataque - defensa;
+    sif(dano);
+}
+ashen
+
+--- PRUEBA VÁLIDA 5: Bool y comparaciones ---
+lordran {
+    estus patches vivo = lit;
+    estus rune hp = 75;
+    elden (hp > 50) {
+        sif(hp);
+    }
+}
+ashen
+
+
+PROGRAMAS CON ERRORES
+
+--- PRUEBA ERROR 1: Carácter no reconocido (Léxico) ---
 lordran {
     estus rune vida = 100@;
     sif(vida);
 }
 ashen
+
+--- PRUEBA ERROR 2: Cadena no cerrada (Léxico) ---
+lordran {
+    estus inscription nombre = "Gwyn;
+    sif(nombre);
+}
+ashen
+
+
+--- PRUEBA ERROR 3: Falta punto y coma (Sintáctico) ---
+lordran {
+    estus rune almas = 200
+    sif(almas);
+}
+ashen
+
+
+--- PRUEBA ERROR 4: Falta llave de cierre (Sintáctico) ---
+lordran {
+    estus rune vida = 100;
+    elden (vida > 50) {
+        sif(vida);
+}
+ashen
+
+
+--- PRUEBA ERROR 5: Falta ashen al final (Sintáctico) ---
+lordran {
+    estus rune x = 10;
+    sif(x);
+}
